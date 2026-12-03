@@ -1341,7 +1341,7 @@ function dongProse(dong,sgg,sido,alias,chere){
   const P=[];
 
   P.push({h:pick(rng,[`${area} 과외, 어떻게 찾나요?`,`${area}에서 과외를 찾으려면 뭘 보나요?`,`${area} 과외 정보는 어디서 확인하나요?`]), t:[
-    P2(rng,[`${sgg} ${dong}에는 현재 ${n}곳의 과외 정보가 등록되어 있습니다.`,`${sgg} ${dong} 일대의 과외를 지역·과목·학년별로 한곳에 모았습니다.`,`${dong}에서 아이에게 맞는 과외를 찾고 있다면 이 페이지가 출발점이 됩니다.`,`${sido} ${sgg} ${dong}의 과외를 한눈에 비교할 수 있도록 정리했습니다.`,`${dong} 주변 과외를 과목과 학년 기준으로 살펴볼 수 있습니다.`,`${dong}에 어떤 과외가 있는지 궁금하다면 아래 정보를 참고해 보세요.`,`${sgg} ${dong}의 과외 선택을 돕기 위해 필요한 내용만 추렸습니다.`]),
+    P2(rng,[`${sgg} ${dong}의 과외 정보를 ${n}개 과목으로 나눠 정리했습니다.`,`${sgg} ${dong} 일대의 과외를 지역·과목·학년별로 한곳에 모았습니다.`,`${dong}에서 아이에게 맞는 과외를 찾고 있다면 이 페이지가 출발점이 됩니다.`,`${sido} ${sgg} ${dong}의 과외를 한눈에 비교할 수 있도록 정리했습니다.`,`${dong} 주변 과외를 과목과 학년 기준으로 살펴볼 수 있습니다.`,`${dong}에 어떤 과외가 있는지 궁금하다면 아래 정보를 참고해 보세요.`,`${sgg} ${dong}의 과외 선택을 돕기 위해 필요한 내용만 추렸습니다.`]),
     P2(rng,[`${J(dong,"은","는")} ${LG_INTRO(rng)} 학년과 과목에 맞춰 학습을 이어 가기 좋은 지역입니다.`,`${dong}처럼 가까운 거리에서 꾸준히 다닐 수 있는 곳을 고르면 학습이 끊기지 않습니다.`,`${dong} 주변은 학교와 과외가 가까워 이동 부담이 적은 편입니다.`,`${alias?alias+" 생활권을 포함한 ":""}${dong} 일대는 ${lvTxt} 학생이 함께 다니기 좋습니다.`,`${dong}에서는 아이의 동선 안에서 다닐 수 있는 곳이 오래가기 좋습니다.`,`${sgg} ${J(dong,"은","는")} 통학이 편해 학습 습관을 유지하기에 유리합니다.`,`${dong} 안에서도 과외마다 분위기와 관리가 달라 비교가 필요합니다.`]),
     P2(rng,[`${dong}에서 과외를 처음 알아본다면 아이의 현재 수준과 목표를 먼저 정리해 두면 좋습니다.`,`무엇을 보완하고 싶은지 분명히 해 두면 ${dong} 과외 상담에서 방향을 잡기 쉽습니다.`,`아이가 어떤 과목에서 어려움을 느끼는지 ${dong}에서 미리 살펴보면 도움이 됩니다.`,`아래 ${dong} 과목·학년별 안내에서 세부 정보를 확인할 수 있습니다.`,`이 페이지는 ${subjTxt} 과목을 중심으로 ${dong}의 학습 방향을 안내합니다.`,`${dong} 과외 각 과목의 상세 페이지에서 더 구체적인 방법을 볼 수 있습니다.`,`${dong}에서 시작 시기를 고민 중이라면 지금 상황을 점검해 보세요.`])
   ]});
@@ -1421,7 +1421,7 @@ function dongProse(dong,sgg,sido,alias,chere){
   }).join("");
   return dpStyle(html);
 }
-function dpStyle(x){ var m=[["좋습니다","좋아요"],["좋은 ","괜찮은 "],["중요합니다","중요해요"],["필요합니다","필요해요"],["됩니다","돼요"],["있습니다","있어요"],["없습니다","없어요"],["바랍니다","바라요"],["이어집니다","이어져요"],["갑니다","가요"],["집니다","져요"],["킵니다","켜요"],["줍니다","줘요"],["옵니다","와요"],["납니다","나요"],["칩니다","쳐요"],["학생","아이"],["무엇보다","제일"],["이러한","이런"],["그러한","그런"],["첫걸음이","시작이"],["수월합니다","편해요"],["권합니다","권해요"],["살펴보는 것이","살펴보는 게"],["정하는 것이","정하는 게"],["고르는 것이","고르는 게"],["하는 것이","하는 게"],["두는 것이","두는 게"],["것이 좋","게 좋"],["것도 ","것도요 "],["아이에게 맞는","우리 아이에게 딱 맞는"],["아이의","우리 아이의"],["아이가","우리 아이가"],["지역입니다","동네예요"],["지역의","동네의"],["이 지역","우리 동네"],["편입니다","편이에요"],["같습니다","같아요"],["됩니","돼요. "],["보세요","봐요"],["확인해","살펴봐"],["도움이 됩니다","도움이 돼요"],["도움이","보탬이"],["안내합니다","안내해요"],["정리했습니다","모아 뒀어요"],["다룹니다","다뤄요"],["다루고 있습니다","다뤄요"],["이루어집니다","이뤄져요"],["지도합니다","가르쳐요"],["나뉩니다","나뉘어요"],["자랍니다","자라요"],["만듭니다","만들어요"],["달라집니다","달라져요"],["좋습","좋아요. "],["합니다","해요"]];for(var i=0;i<m.length;i++){x=x.split(m[i][0]).join(m[i][1]);}return x; }
+function dpStyle(x){ var m=[["좋습니다","좋아요"],["좋은 ","괜찮은 "],["중요합니다","중요해요"],["필요합니다","필요해요"],["됩니다","돼요"],["있습니다","있어요"],["없습니다","없어요"],["바랍니다","바라요"],["이어집니다","이어져요"],["갑니다","가요"],["집니다","져요"],["킵니다","켜요"],["줍니다","줘요"],["옵니다","와요"],["납니다","나요"],["칩니다","쳐요"],["학생","아이"],["무엇보다","제일"],["이러한","이런"],["그러한","그런"],["첫걸음이","시작이"],["수월합니다","편해요"],["권합니다","권해요"],["살펴보는 것이","살펴보는 게"],["정하는 것이","정하는 게"],["고르는 것이","고르는 게"],["하는 것이","하는 게"],["두는 것이","두는 게"],["것이 좋","게 좋"],["아이에게 맞는","우리 아이에게 딱 맞는"],["아이의","우리 아이의"],["아이가","우리 아이가"],["지역입니다","동네예요"],["지역의","동네의"],["이 지역","우리 동네"],["편입니다","편이에요"],["같습니다","같아요"],["됩니","돼요. "],["보세요","봐요"],["확인해","살펴봐"],["도움이 됩니다","도움이 돼요"],["도움이","보탬이"],["안내합니다","안내해요"],["정리했습니다","모아 뒀어요"],["다룹니다","다뤄요"],["다루고 있습니다","다뤄요"],["이루어집니다","이뤄져요"],["지도합니다","가르쳐요"],["나뉩니다","나뉘어요"],["자랍니다","자라요"],["만듭니다","만들어요"],["달라집니다","달라져요"],["좋습","좋아요. "],["합니다","해요"]];for(var i=0;i<m.length;i++){x=x.split(m[i][0]).join(m[i][1]);}while(x.indexOf("우리 우리 ")>=0)x=x.split("우리 우리 ").join("우리 ");return x; }
 /* 주변 지역: 같은 시·군·구를 먼저 채우고 모자라면 같은 시·도의 다른 시·군·구로 넓힌다 */
 function nearbyRegions(R, limit){
   const idx=buildIndex(); const out=[], seen=new Set([R.slug]);
@@ -1889,8 +1889,20 @@ async function loadInDates(env){
   try { const r = env && env.DB ? await env.DB.prepare("SELECT value FROM site_state WHERE site=? AND key=?").bind(IN_SITE, "in_fp_date").first() : null; if (r && r.value) d = JSON.parse(r.value); } catch (e) {}
   IN_DATES = d; IN_DATES_AT = Date.now(); return d;
 }
-function inLastmod(u){ const t = inTypeKey(u); return (t && IN_DATES && IN_DATES[t]) || SM_FALLBACK_DATE; }
-function inMaxDate(){ let m = SM_FALLBACK_DATE; for (const k in (IN_DATES || {})) if (IN_DATES[k] > m) m = IN_DATES[k]; return m; }
+/* 2026-12-03 동 페이지 문장 오류 3종 수정("우리 우리"·"것도요"·과목 수를 곳수로 쓴 문장) — 글이 실제로 바뀐 동 페이지
+   5,463쪽(전체 동 6,762쪽 중, 전 페이지 렌더 비교)만 사이트맵 lastmod 를 이날로 둔다. 다른 유형·안 바뀐 동은 그대로.
+   비트 i = REGIONS[i] 의 동 페이지. 지역 목록 개수가 달라지면(목록 변경) 쓰지 않는다 */
+const LM_FIX = { date: "2026-12-03", n: 6762, b: "/fuf7/m+rt/+hv/5ftv8P2e+3+f+ztrX3r////n+/Xx/3/9//pb9/9/t/Jq/NbLv3e789f7/vuf798+ff+G//v///a7//e/v3f/fu/ft/7+9c/69zs3+/7//72d/X3te/99uivvv/v/839M/t397v/7/9//+/h3/f37nz/9TfdT/bz+6/8/fb9f/7f/8+aJ/2v/+3/v/f/f2v/7t+P971//T/u+t/X9/n/u79e7/e7rzyd/u+r//9/v533e/l/vPjvv+/9+z9Nu9f/++97fre/j2Xv3/7//98Xyb/r+W/ln+7///v/tb2f+3Pe/v//ukz/3tv2f9fu//fX//+///vL/z/t4/+dz22975d3/7/b7+X/8/f/v+p779e3+c/1Vns/v/99e3+//V93/+/ne/Xd7/73V3/3/+192+/+//76b979/6Z3Od5/t7v/anz+9zbF3P1/677/73Vf9f+4tj/v3/++/1/9v3/3fV/2O/Pr+b+39o+n34c1f//7d/3/3f3/3/33cfteX/+/j6+/7/u/+//73/9//v77+3/r6v37Xf2j33/ed/9v6/1//f+vLb7fth/3/vP6nr/6df9P/793X/x//1v5e19/vfz+/39//ftf936v/f3/9X6///1//z9vr1///+9u/+/dff6+u/d/t7/+/Pt99/75/7/595f59/8W8v+2/+P//7r5d/X1//6/vfv9f2/v/H93jvX/+vbZ//5T7/v+r9euafPX37rrr8fWfef/df77b7v/r776/r7+//l9/+PW3s++//8++f//1fXp//vff//t6/9+n/f/X+St6/+z//3/+9+///vv/a/2/fe99rr//veu/+v3//u/93P//9f+r/+p2e/7/+2/33+71/v/3/v9///3P2+v7fP+fb7/dsv///t/391t/v///7ffn2v/+8P9Hv/5L88/+f/b/+///73f3/7/7v/m99//vv71750+3/ve337ftf/b/f/7Z43p3/3vr//X1v3P//fcfb32/2//+t++//6wn/2ffpev/9u9X/a+7//59v9//ejv9//5T/7///36vbv//f/39W////7/86/W9f//P7++ub3/3xr3+md9+3zv37xwO3//f///99/L3l+98D" };
+let LM_FIX_SET = null;
+function lmFixHas(u){
+  if (!LM_FIX_SET) {
+    LM_FIX_SET = new Set();
+    if (REGIONS.length === LM_FIX.n) { const bin = atob(LM_FIX.b); REGIONS.forEach((r, i) => { if (bin.charCodeAt(i >> 3) & (1 << (i & 7))) LM_FIX_SET.add(SITE_URL + urlDong(r.slug)); }); }
+  }
+  return LM_FIX_SET.has(u);
+}
+function inLastmod(u){ const t = inTypeKey(u); const d = (t && IN_DATES && IN_DATES[t]) || SM_FALLBACK_DATE; return (t === "dong" && LM_FIX.date > d && lmFixHas(u)) ? LM_FIX.date : d; }
+function inMaxDate(){ let m = SM_FALLBACK_DATE; for (const k in (IN_DATES || {})) if (IN_DATES[k] > m) m = IN_DATES[k]; lmFixHas(""); if (LM_FIX_SET.size && LM_FIX.date > m) m = LM_FIX.date; return m; }
 async function indexnowDaily(env, source, dry, force){
   try { await loadPosts(env); } catch (e) {}
   const fresh = postFreshUrls(), types = inUrls();
