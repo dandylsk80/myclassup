@@ -405,6 +405,30 @@ function fmtKor(d){ return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDa
    SITE_PUB = 사이트 공개일(첫 커밋), FIXED_PUB = 고정 안내 페이지 7개를 올린 날(4354fdf),
    SITE_MOD = 페이지 내용을 실제로 마지막에 고친 날(276a0ff 전화번호 표기) — 내용을 고치면 이 값만 올린다. */
 const SITE_PUB = "2026-07-05", FIXED_PUB = "2026-09-22", SITE_MOD = "2026-10-14";
+/* AI 인용 보강 — 동 페이지·동×학년과목 페이지의 내용을 고친 날(배포일). 화면 수정일·dateModified·사이트맵 lastmod 에 같은 값 */
+const AI_MOD = "2026-12-03";
+function aiDates(key){ const d=pageDates(key), m=new Date(AI_MOD); return Object.assign({},d,{modified:m,modifiedStr:fmtDate(m),modifiedKor:fmtKor(m)}); }
+const AI_CSS = `.concl{background:var(--panel);border:1px solid var(--accent);border-radius:var(--r);padding:14px 16px;margin:0 0 16px}
+.concl b.t{display:block;color:var(--accent);font-size:13px;font-weight:800;margin-bottom:6px}
+.concl ul{margin:0;padding-left:18px}.concl li{color:var(--ink);font-size:14px;line-height:1.75;margin:2px 0}
+.concl a{color:var(--accent)}
+.glance{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.glance th,.glance td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;line-height:1.65}
+.glance thead th{color:var(--accent);font-size:12px;white-space:nowrap}
+.glance tbody th{color:var(--ink);white-space:nowrap;font-weight:800}
+.glance td{color:#c6cede}.glance td a{color:var(--accent);text-decoration:none;margin-right:8px;white-space:nowrap}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}`;
+const AI_COST4 = ["주 수업 횟수","회당 수업 시간","학년과 과목 범위","오가는 거리와 시간대"];   /* /cost 페이지의 네 가지 */
+/* 페이지마다 다른 말: 같은 사실(조건·정책)을 몇 가지 문장으로 두고 페이지 키 해시로 고른다 — 페이지끼리 겹치는 문장을 줄이려고 */
+function aiR(key){ return seedRng(String(key)+"|ai2"); }
+function aiCost(r){ const c=shuffle(r,AI_COST4).slice(0,2).join("·");
+  return pick(r,[`과외비는 ${c} 등에 따라 달라 금액을 적지 않고 상담에서 안내합니다.`,`금액은 ${c} 같은 조건이 정해진 뒤 상담에서 알려 드립니다.`,`비용은 ${c} 등을 먼저 정하고 상담으로 안내합니다.`,`${c} 등에 따라 수업료가 달라져 이 페이지에는 금액을 싣지 않습니다.`]); }
+const AI_COST_QS = ["과외비는 얼마인가요?","수업료는 어떻게 정해지나요?","비용은 어디서 확인하나요?"];
+const AI_POL_QS = ["선생님이 맞지 않으면 바꿀 수 있나요?","중간에 그만두면 위약금이 있나요?","선생님 교체나 환불이 되나요?"];
+const AI_ASK_QS = ["상담은 어떻게 받나요?","문의는 어떻게 하나요?","상담을 받으려면 무엇을 하면 되나요?"];
+const AI_CONTACT_V = ["페이지의 전화 버튼으로 바로 통화하거나 문의하기 버튼으로 학생 정보를 남기면 됩니다.","전화 버튼이나 문의하기로 학년·과목과 궁금한 점을 남겨 주시면 안내해 드립니다.","문의하기에 학생 정보를 적거나 전화 버튼으로 바로 상담할 수 있습니다."];
+function aiFaqHtml(faqs){ return faqs.length ? `<section class="sec" id="faq"><h2>자주 묻는 질문은 무엇인가요?</h2><div class="faq">${faqs.map(f=>`<details><summary><span class="q">Q. ${esc(f[0])}</span></summary><div class="a">${esc(f[1])}</div></details>`).join("")}</div></section>` : ""; }
+function aiFaqLd(faqs){ return JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(f=>({"@type":"Question","name":f[0],"acceptedAnswer":{"@type":"Answer","text":f[1]}}))}); }
 function pageDates(key){
   const pub = new Date(String(key).indexOf("fixed|")===0 ? FIXED_PUB : SITE_PUB), mod = new Date(SITE_MOD);
   return {published:pub, modified:mod, publishedStr:fmtDate(pub), modifiedStr:fmtDate(mod), publishedKor:fmtKor(pub), modifiedKor:fmtKor(mod)};
@@ -685,7 +709,7 @@ function layout({title,desc,canonical,jsonld,body,crumb,image}){
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:site_name" content="${SITE_NAME}"><meta property="og:image" content="${image||SITE_URL+'/og-image.png'}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 ${ldBlocks}
-<style>${CSS}</style></head><body>
+<style>${CSS}${/class="(concl|glance)/.test(body)?AI_CSS:""}</style></head><body>
 <header class="hd"><div class="wrap"><a href="/" class="logo">${LOGO_SVG}<span class="logotxt">우리동네 과외</span></a><nav class="gnav"><a href="tel:${PHONE_TEL}" class="gnav-call">📞 ${PHONE}</a><span class="telt gnav-telt">📞 ${PHONE}</span></nav></div></header>
 <main class="wrap">${bc}${body}</main>
 <footer class="ft"><div class="wrap">
@@ -1115,7 +1139,7 @@ function pageSubject(slug, subj, lv){
   const alias = ""; const areatype = R.dong.endsWith("읍")?"읍":(R.dong.endsWith("면")?"면":"동");
   const dongDisp = dongFull(dong, sgg, areatype); // 읍면이면 "시군구 읍면"
   const key = `${dong}|${subj}|${lv}`;
-  const dates = pageDates(key);
+  const dates = aiDates(key);
   const thumbSub = alias ? `${sgg} ${dong} · ${alias}` : `${sgg} ${dong}`;
   const thumb = thumbBlock(key, kw, thumbSub);
   const dateBar = dateBarOf(dates);
@@ -1128,6 +1152,21 @@ function pageSubject(slug, subj, lv){
 </div>
 <div class="badges">${schools.slice(0,6).map(s=>`<span class="badge">🏫 ${esc(s)}</span>`).join("")}</div>
 <p class="lead">${esc(lead)}</p></div>`;
+  const __ar = aiR(key), __sj = SUBJ[subj] || {core:CORE[subj],focus:[],tip:TIP[subj]};
+  const __core = shuffle(seedRng(key+"|aic"), __sj.core), __tips = shuffle(seedRng(key+"|ait"), __sj.tip);
+  const __focus = __sj.focus.length ? pick(__ar, __sj.focus) : "";
+  const concl = `<div class="concl"><b class="t">한눈에 보기</b><ul>`
+    + `<li>${esc(pick(__ar,[`${sgg} ${dong} ${lv} ${subj} 1:1 과외 안내입니다. 중점은 ${__core.slice(0,3).join("·")}입니다.`,`${dong}에서 ${lv} ${subj} 과외를 찾는다면 ${__core.slice(0,3).join("·")}부터 살펴보세요.`,`${dong}(${sgg}) ${lv} ${subj} 수업은 ${J(__core.slice(0,3).join("·"),"을","를")} 중심으로 안내합니다.`]))}</li>`
+    + (__focus ? `<li>${esc(`${__focus} 수업에 무게를 두고, ${J(__tips[0],"을","를")} 함께 챙깁니다.`)}</li>` : "")
+    + `<li>${esc(aiCost(__ar))} <a href="/cost">비용 기준</a> · <a href="/trust#policy">교체·환불 기준</a></li></ul></div>`;
+  const glance = `<section class="sec" id="glance"><h2>${esc(pick(__ar,[`${dong} ${lv} ${subj} 과외, 한눈에 무엇이 다른가요?`,`${dong} ${lv} ${subj} 수업은 무엇을 중심으로 하나요?`,`${sgg} ${dong} ${lv} ${subj} 과외는 어떻게 진행되나요?`]))}</h2><div class="tblwrap"><table class="glance"><tbody>`
+    + `<tr><th>지역</th><td>${esc(R.sido)} ${esc(sgg)} ${esc(dong)}</td></tr>`
+    + `<tr><th>대상</th><td>${LGL[lv].map(esc).join(" / ")}</td></tr>`
+    + `<tr><th>중점 학습</th><td>${__core.slice(3,6).map(esc).join(", ")}</td></tr>`
+    + `<tr><th>학습 습관</th><td>${__tips.slice(1,3).map(esc).join(", ")}</td></tr>`
+    + `<tr><th>비용·교체</th><td>${shuffle(seedRng(key+"|aik"),AI_COST4).slice(0,2).join("·")} 등에 따라 상담 안내, 교체 제한·위약금 없음<br><a href="/cost">비용 기준</a><a href="/trust#policy">교체·환불 기준</a></td></tr>`
+    + `<tr><th>다른 학년</th><td>${LEVELS.filter(l=>l!==lv).map(l=>`<a href="${urlPage(slug,subj,l)}">${esc(dong)} ${esc(l)} ${esc(subj)}</a>`).join("")}</td></tr>`
+    + `</tbody></table></div></section>`;
   // FAQ 섹션 분리 (아코디언으로), 나머지는 일반 섹션
   const faqSec = gen.secs.find(s=>s.h==="자주 묻는 질문");
   const extra = genRegBody(key+"x", {name:dong, lvs:[lv]}, subj).secs.slice(0,3);
@@ -1143,7 +1182,9 @@ function pageSubject(slug, subj, lv){
   }
   const cards = "";
   // FAQ 파싱 (Q./답 줄 형식 → 배열)
-  const faqs = parseFaq(faqSec ? faqSec.p : "");
+  const faqs = parseFaq(faqSec ? faqSec.p : ""), __ci = faqs.findIndex(f => /교습비|비용/.test(f[0])), __cost = aiCost(aiR("q|"+key));
+  if (__ci >= 0) faqs[__ci] = [faqs[__ci][0], __cost + " 수업 시간도 과외·과목마다 달라 상담에서 함께 확인합니다."]; else faqs.push([pick(__ar,AI_COST_QS), __cost]);
+  faqs.push([pick(__ar,AI_POL_QS), pick(aiR("p|"+key),POLICY_SHORT)]);
   const faqHtml = faqs.length ? `<section class="sec" id="faq"><h2>자주 묻는 질문은 무엇인가요?</h2><div class="faq">${faqs.map(f=>`<details><summary><span class="q">Q. ${esc(f[0])}</span></summary><div class="a">${esc(f[1])}</div></details>`).join("")}</div></section>` : "";
   const related = relatedChips(slug, subj, lv);
   const cta = prepCta(key, dong, subj);
@@ -1153,7 +1194,7 @@ function pageSubject(slug, subj, lv){
     : `${sgg} ${dong} ${g} ${subj} 과외 정보. 인근 학교 내신 대비와 ${subj} 학습 관리 안내. 자세한 사항은 방문상담으로 확인하세요.`;
   const faqLd = faqs.length ? "</script><script type=\"application/ld+json\">"+JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(f=>({"@type":"Question","name":f[0],"acceptedAnswer":{"@type":"Answer","text":f[1]}}))}) : "";
   const jsonld = JSON.stringify({"@context":"https://schema.org","@type":"Article","headline":kw,"image":ogFor(key),"datePublished":dates.publishedStr,"dateModified":dates.modifiedStr,"author":{"@type":"Organization","name":AUTHOR},"publisher":{"@type":"Organization","name":SITE_NAME},"mainEntityOfPage":canonical}) + faqLd;
-  const body = `${thumb}<h1>${esc(kw)}</h1>${dateBar}${aliasBadge}${summary}${toc}${secs}${imgBlocks(key)}${schoolTbl}${fiveBlocks(key,dong,subj)}${cta}${related}${policyShort(key)}${faqHtml}<div class="note">${bpk(["수업 시간과 교습비는 지역·과목·상황에 따라 다를 수 있어요. 자세한 건 문의로 확인해 주세요.","정확한 일정과 비용은 상담 시 안내해 드립니다.","과목·학년별 세부 사항은 문의 남겨 주시면 알려 드려요."])}</div>`;
+  const body = `${thumb}<h1>${esc(kw)}</h1>${dateBar}${concl}${aliasBadge}${summary}${glance}${toc}${secs}${imgBlocks(key)}${schoolTbl}${fiveBlocks(key,dong,subj)}${cta}${related}${policyShort(key)}${faqHtml}<div class="note">${bpk(["수업 시간과 교습비는 지역·과목·상황에 따라 다를 수 있어요. 자세한 건 문의로 확인해 주세요.","정확한 일정과 비용은 상담 시 안내해 드립니다.","과목·학년별 세부 사항은 문의 남겨 주시면 알려 드려요."])}</div>`;
   const crumb=[{name:"홈",url:"/"},{name:R.sido,url:urlRegion(R.sido)},{name:R.sgg,url:urlSgg(R.sido,R.sgg)},{name:dong,url:urlDong(slug)},{name:kw}];
   const ttl = alias ? `${kw} (${alias}) | ${sgg} ${subj} 과외` : `${kw} | ${sgg} ${subj} 과외 정보`;
   return layout({title:ttl, desc, canonical, jsonld, body, crumb, image:ogFor(key)});
@@ -1447,11 +1488,23 @@ function pageDong(slug){
   const subjAll=SUBJECTS.map(s=>`<a class="chip" href="${urlDongSubject(slug,s)}">${SUBJ_ICON[s]} ${esc(dong)} ${esc(s)}</a>`).join("");
   const subjSec=`<section class="sec"><h2>${esc(dong)}에서 어떤 과목을 배울 수 있나요?</h2><p class="subt">과목을 누르면 학년 통합 안내를 볼 수 있습니다.</p><div class="chips">${subjAll}</div></section>`;
   const summary=`<div class="summary"><div class="row"><span class="item">📍 지역<b>${esc(sido)} ${esc(sgg)} ${esc(dong)}</b></span><span class="item">📚 과목<b>${SUBJECTS.length}개</b></span></div><p class="lead">${esc(sgg)} ${esc(dong)} 지역의 과목별·학년별 과외 정보를 안내합니다. 아래에서 학년과 과목을 선택해 자세한 내용을 확인하세요.</p></div>`;
-  const __dd=pageDates(`dong|${slug}`); const __dbar=dateBarOf(__dd);
-  const body=`${thumb}<h1>${esc(dong)} 과외 정보</h1>${__dbar}${summary}${dongProse(dong,sgg,sido,alias,R)}${imgBlocks("dong|"+slug)}${subjSec}<section class="sec"><h2>${esc(dong)}에서 학년별로 어떤 과외가 있나요?</h2>${lvBlocks}</section>${fiveBlocks("dong|"+slug,dong,"")}${prepCta("dong|"+slug,dong,"")}${policyShort("dong|"+slug)}${nearbyBlock(R)}<div class="note">정확한 수업 시간 및 교습비는 지역·과목·상황에 따라 다를 수 있어요. 자세한 건 문의로 확인해 주세요.</div>`;
+  const __dd=aiDates(`dong|${slug}`); const __dbar=dateBarOf(__dd);
+  const __ar=aiR("dong|"+slug), __nb=nearbyRegions(R,3).map(r=>r.dong);
+  const __concl=`<div class="concl"><b class="t">한눈에 보기</b><ul>`
+    + `<li>${esc(pick(__ar,[`${sido} ${sgg} ${dong}의 초등·중등·고등 과외를 ${SUBJECTS.length}개 과목, 학년별로 나눠 안내합니다.`,`${dong}(${sgg}) 과외는 과목과 학년을 고르면 ${LEVELS.length*SUBJECTS.length}가지 안내 가운데 맞는 쪽으로 이어집니다.`,`${sgg} ${dong}에서 ${SUBJECTS.join("·")} 과외를 초등부터 고등까지 학년별로 볼 수 있습니다.`]))}</li>`
+    + `<li>${esc(aiCost(__ar))} <a href="/cost">비용 기준</a></li>`
+    + `<li>${esc(pick(__ar,POLICY_SHORT))} <a href="/trust#policy">교체·환불 기준</a></li></ul></div>`;
+  const __rows=SUBJECTS.map(s=>`<tr><th>${SUBJ_ICON[s]} ${esc(s)}</th><td>${shuffle(seedRng(slug+s+"|aic"),SUBJ[s].core).slice(0,3).map(esc).join(", ")}</td><td>${LEVELS.map(l=>`<a href="${urlPage(slug,s,l)}">${esc(l)}</a>`).join("")}</td></tr>`).join("");
+  const __tbl=`<section class="sec" id="glance"><h2>${esc(pick(__ar,[`${dong}에서 과목별로 무엇을 배우나요?`,`${dong} 과외, 과목마다 중점은 무엇인가요?`,`${sgg} ${dong} 과목별 수업은 어떻게 다른가요?`]))}</h2><div class="tblwrap"><table class="glance"><thead><tr><th>과목</th><th>중점 학습</th><th>학년별 안내</th></tr></thead><tbody>${__rows}</tbody></table></div></section>`;
+  const __faqs=[[pick(__ar,[`${dong}에서 어떤 과목과 학년의 과외 정보를 볼 수 있나요?`,`${dong} 과외는 어떤 학년까지 안내하나요?`,`${sgg} ${dong}에서는 어떤 과목 과외를 볼 수 있나요?`]),
+      `${SUBJECTS.join("·")} 과목을 초등·중등·고등으로 나눠 안내합니다.`+(__nb.length?` 가까운 ${__nb.join("·")}도 같은 방식으로 볼 수 있습니다.`:"")],
+    [pick(__ar,AI_COST_QS), aiCost(aiR("dongq|"+slug))],
+    [pick(__ar,AI_POL_QS), pick(aiR("dongp|"+slug),POLICY_SHORT)],
+    [pick(__ar,AI_ASK_QS), pick(__ar,AI_CONTACT_V)]];
+  const body=`${thumb}<h1>${esc(dong)} 과외 정보</h1>${__dbar}${__concl}${summary}${__tbl}${dongProse(dong,sgg,sido,alias,R)}${imgBlocks("dong|"+slug)}${subjSec}<section class="sec"><h2>${esc(dong)}에서 학년별로 어떤 과외가 있나요?</h2>${lvBlocks}</section>${fiveBlocks("dong|"+slug,dong,"")}${prepCta("dong|"+slug,dong,"")}${policyShort("dong|"+slug)}${aiFaqHtml(__faqs)}${nearbyBlock(R)}<div class="note">정확한 수업 시간 및 교습비는 지역·과목·상황에 따라 다를 수 있어요. 자세한 건 문의로 확인해 주세요.</div>`;
   const crumb=[{name:"홈",url:"/"},{name:sido,url:urlRegion(sido)},{name:sgg,url:urlSgg(sido,sgg)},{name:dong}];
   const desc=`${sido} ${sgg} ${dong} 과외 정보. 초·중·고 국어·영어·수학·과학·사회 과외를 확인하세요.`;
-  const __jld=JSON.stringify({"@context":"https://schema.org","@type":"Article","headline":`${dong} 과외`,"image":ogFor(`dong|${slug}`),"datePublished":__dd.publishedStr,"dateModified":__dd.modifiedStr,"author":{"@type":"Organization","name":AUTHOR},"publisher":{"@type":"Organization","name":SITE_NAME},"mainEntityOfPage":SITE_URL+urlDong(slug)});
+  const __jld=JSON.stringify({"@context":"https://schema.org","@type":"Article","headline":`${dong} 과외`,"image":ogFor(`dong|${slug}`),"datePublished":__dd.publishedStr,"dateModified":__dd.modifiedStr,"author":{"@type":"Organization","name":AUTHOR},"publisher":{"@type":"Organization","name":SITE_NAME},"mainEntityOfPage":SITE_URL+urlDong(slug)}) + "</script><script type=\"application/ld+json\">" + aiFaqLd(__faqs);
   return layout({title:`${dong} 과외 | ${sgg} 과목별 과외 정보`, desc, canonical:SITE_URL+urlDong(slug), jsonld:__jld, body, crumb, image:ogFor(`dong|${slug}`)});
 }
 
@@ -1901,8 +1954,10 @@ function lmFixHas(u){
   }
   return LM_FIX_SET.has(u);
 }
-function inLastmod(u){ const t = inTypeKey(u); const d = (t && IN_DATES && IN_DATES[t]) || SM_FALLBACK_DATE; return (t === "dong" && LM_FIX.date > d && lmFixHas(u)) ? LM_FIX.date : d; }
-function inMaxDate(){ let m = SM_FALLBACK_DATE; for (const k in (IN_DATES || {})) if (IN_DATES[k] > m) m = IN_DATES[k]; lmFixHas(""); if (LM_FIX_SET.size && LM_FIX.date > m) m = LM_FIX.date; return m; }
+/* AI 인용 보강으로 본문이 바뀐 유형(동·동×학년과목) — 그 유형 페이지만 AI_MOD */
+const AI_LM_TYPES = { "dong": 1, "dong-level-subject": 1 };
+function inLastmod(u){ const t = inTypeKey(u); let d = (t && IN_DATES && IN_DATES[t]) || SM_FALLBACK_DATE; if (AI_LM_TYPES[t] && AI_MOD > d) d = AI_MOD; return (t === "dong" && LM_FIX.date > d && lmFixHas(u)) ? LM_FIX.date : d; }
+function inMaxDate(){ let m = SM_FALLBACK_DATE; for (const k in (IN_DATES || {})) if (IN_DATES[k] > m) m = IN_DATES[k]; lmFixHas(""); if (LM_FIX_SET.size && LM_FIX.date > m) m = LM_FIX.date; if (AI_MOD > m) m = AI_MOD; return m; }
 async function indexnowDaily(env, source, dry, force){
   try { await loadPosts(env); } catch (e) {}
   const fresh = postFreshUrls(), types = inUrls();
