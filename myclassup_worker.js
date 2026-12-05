@@ -2754,6 +2754,8 @@ export default {
     ctx.waitUntil(indexnowDaily(env,"cron",false,false).then(r=>console.log("[CRON IndexNow]",JSON.stringify(r&&r.plan))).catch(e=>console.log("[CRON IndexNow] ERROR",e&&e.message)));
   },
   async fetch(request, env, ctx){
+    /* www 는 https 루트 같은 경로·쿼리로 301 (2026-12-06, www DNS 추가 — 작업목록 7-1) */
+    { const __u = new URL(request.url); if (__u.hostname === 'www.myclassup.com') return Response.redirect('https://myclassup.com' + __u.pathname + __u.search, 301); }
     const __blk = blockScraper(request); if(__blk) return __blk;
     let res;
     try{ res = await handle(request, env, ctx); }
